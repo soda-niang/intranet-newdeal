@@ -7,7 +7,7 @@ on:
 
 env:
   IMAGE_NAME: intranet-newdeal
-  DOCKER_REGISTRY: ${{ secrets.DOCKERHUB_USERNAME }}
+  DOCKER_REGISTRY: sodaniang
 
 jobs:
 
