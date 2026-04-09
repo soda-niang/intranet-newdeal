@@ -58,8 +58,8 @@ jobs:
         with:
           image-ref: ${{ env.DOCKER_REGISTRY }}/${{ env.IMAGE_NAME }}:latest
           format: table
-          exit-code: '0'
-          severity: CRITICAL,HIGH
+          exit-code: '1'
+          severity: CRITICAL
 
       - name: Scan secrets avec Gitleaks
         uses: gitleaks/gitleaks-action@v2
@@ -89,3 +89,37 @@ jobs:
 
       - name: Push image to Docker Hub
         run: docker push ${{ env.DOCKER_REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+
+      - name: Notification email - Succes
+        if: success()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 587
+          username: ${{ secrets.EMAIL_USERNAME }}
+          password: ${{ secrets.EMAIL_PASSWORD }}
+          subject: '[SUCCESS] CI Pipeline - ${{ github.ref_name }}'
+          body: |
+            Pipeline CI execute avec succes !
+            Branche  : ${{ github.ref_name }}
+            Commit   : ${{ github.sha }}
+            Auteur   : ${{ github.actor }}
+          to: moussawade@groupeisi.com
+          from: Intranet NewDeal CI
+
+      - name: Notification email - Echec
+        if: failure()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 587
+          username: ${{ secrets.EMAIL_USERNAME }}
+          password: ${{ secrets.EMAIL_PASSWORD }}
+          subject: '[FAILURE] CI Pipeline - ${{ github.ref_name }}'
+          body: |
+            ECHEC du pipeline CI - Intervention requise !
+            Branche  : ${{ github.ref_name }}
+            Commit   : ${{ github.sha }}
+            Auteur   : ${{ github.actor }}
+          to: moussawade@groupeisi.com
+          from: Intranet NewDeal CI
